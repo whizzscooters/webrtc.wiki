@@ -14,7 +14,26 @@ Generally what needs to be done is to pull the sources. Google has packaged a fe
 
 Build tools are not needed as they are packaged by Google. However as we will be running some Python scripts so we need Python. Install the package `python-is-python2` by running the command: `sudo apt-get install python-is-python2`.
 
+Install the [Chromium depot tools](https://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up)
 
+Create a directory somewhere to contain all the sources.
+
+Run the following commands (one by one) to download the sources of webRTC:
+
+```
+fetch --nohooks webrtc_android
+gclient sync
+```
+
+This is going to take a while, so go do something else and leave your computer connected to the Internet. In fact this step is what takes the most amount of time.
+
+After you are done running these commands, we need to install some libraries. Run the shell script: `./src/build/install-build-deps.sh`. Note that if you are not on a supported OS, this shell script will fail.
+
+Once done, you now have the latest version of the sources. What is essentially there is a git repository of the sources, so if we need a particular version of the sources we can run git checkouts. The best way to do this is to checkout a branch head of the repository that corresponds to a Chrome browser release, since this is equivalent to a stable release. To do so, browse their [Google group for PSAs](https://groups.google.com/g/discuss-webrtc/search?q=psa). Find the latest browser release. For example, the M92 browser release has a title of: WebRTC M92 Release Notes. In the announcement, it will have a link to the branch head the release uses, in this case `branch-heads/4515`. Run `git checkout <insert branch head name>` and run another `gclient sync`.
+
+Now, all we need to do is run the included Python file to compile an aar file: `python ./src/tools_webrtc/android/build_aar.py` This will take some time, but if the computer has strong enough processor, enough RAM is included and enough cores are provided, this should not take too long.
+
+The output file will be in the root of the src folder, `libwebrtc.aar`. Extract that out of the VM ([Justbeamit](https://justbeamit.com/) is one way), and update the libwebrtc.aar in the repository. Update the jitpack.yml under the -Dversion option and the pom.xml under the version tag, then create a Github release, all with the same name as the release name (For example M92). Once done, head to [jitpack](https://jitpack.io/#whizzscooters/webrtc) to check if the build is successful.
 
 ## References
 
